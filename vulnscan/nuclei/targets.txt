@@ -1,0 +1,7 @@
+# Alvos de exemplo para scan de vulnerabilidades
+# Substitua pelos alvos reais da sua infraestrutura
+# Formato: https://dominio.com ou http://ip:porta
+
+https://example.com
+http://localhost:8080
+https://api.seudominio.com

@@ -1,0 +1,87 @@
+services:
+  # Wazuh Manager - central de alertas e integridade
+  wazuh-manager:
+    image: wazuh/wazuh:4.8.0
+    container_name: wazuh-manager
+    restart: unless-stopped
+    ports:
+      - "1514:1514/udp"   # Syslog
+      - "1515:1515/udp"   # Agent communication
+      - "55000:55000"     # API
+    volumes:
+      - ./integrityguard/wazuh/manager/ossec.conf:/var/ossec/etc/ossec.conf:ro
+      - ./integrityguard/wazuh/rules:/var/ossec/etc/rules/local:ro
+      - wazuh-manager-queue:/var/ossec/queue
+      - wazuh-manager-logs:/var/ossec/logs
+    environment:
+      - WAZUH_MANAGER=1
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:55000/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Wazuh API / Indexer (opcional para dashboard completo)
+  wazuh-indexer:
+    image: wazuh/wazuh-indexer:4.8.0
+    container_name: wazuh-indexer
+    restart: unless-stopped
+    environment:
+      - "OPENSEARCH_INITIAL_ADMIN_PASSWORD=admin"
+      - "bootstrap.memory_lock=true"
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+    volumes:
+      - wazuh-indexer-data:/usr/share/opensearch/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9200/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Wazuh Dashboard (interface web)
+  wazuh-dashboard:
+    image: wazuh/wazuh-dashboard:4.8.0
+    container_name: wazuh-dashboard
+    restart: unless-stopped
+    ports:
+      - "5601:5601"
+    depends_on:
+      wazuh-indexer:
+        condition: service_healthy
+    environment:
+      - "WAZUH_API_URL=https://wazuh-manager:55000"
+      - "WAZUH_API_USERNAME=admin"
+      - "WAZUH_API_PASSWORD=admin"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5601/api/status"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Nuclei Scanner - execução sob demanda ou agendada
+  nuclei-scanner:
+    build:
+      context: ./vulnscan/nuclei
+      dockerfile: Dockerfile
+    container_name: nuclei-scanner
+    restart: "no"  # Não manter rodando; executa por job
+    volumes:
+      - ./vulnscan/nuclei/templates:/opt/nuclei/templates:ro
+      - ./vulnscan/nuclei/targets.txt:/opt/nuclei/targets.txt:ro
+      - ./vulnscan/results:/opt/nuclei/results
+    command: >
+      sh -c "nuclei -tl /opt/nuclei/templates -tl /opt/nuclei-templates-community -l /opt/nuclei/targets.txt -json -o /opt/nuclei/results/results-$(date +%s).json || true"
+    depends_on:
+      - wazuh-manager
+
+volumes:
+  wazuh-manager-queue:
+  wazuh-manager-logs:
+  wazuh-indexer-data:
+
+networks:
+  default:
+    name: cybersecurity-net

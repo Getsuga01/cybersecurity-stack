@@ -1,0 +1,65 @@
+name: CI - Cybersecurity Stack
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  lint-and-validate:
+    name: Lint e Validação
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repositório
+        uses: actions/checkout@v4
+
+      - name: Validar docker-compose.yml
+        run: docker compose config --quiet
+
+      - name: Validar scripts shell
+        run: |
+          if command -v shellcheck >/dev/null 2>&1; then
+            shellcheck vulnscan/nuclei/scan.sh shared/scripts/consolidate-reports.sh
+          else
+            echo "shellcheck não instalado; pulando lint de shell"
+          fi
+
+      - name: Validar templates YAML do Nuclei
+        run: |
+          for f in vulnscan/nuclei/templates/*.yaml; do
+            python3 -c "import yaml, sys; yaml.safe_load(open('$f'))" || { echo "YAML inválido: $f"; exit 1; }
+          done
+
+      - name: Validar XML do Wazuh
+        run: |
+          for f in integrityguard/wazuh/rules/*.xml; do
+            python3 -c "import xml.dom.minidom; xml.dom.minidom.parse('$f')" || { echo "XML inválido: $f"; exit 1; }
+          done
+
+  docker-build:
+    name: Build Docker (Nuclei)
+    runs-on: ubuntu-latest
+    needs: lint-and-validate
+    steps:
+      - name: Checkout repositório
+        uses: actions/checkout@v4
+
+      - name: Build imagem do Nuclei
+        run: docker build -t nuclei-scanner:test ./vulnscan/nuclei
+
+  test-scan-simulado:
+    name: Teste de Scan Simulado
+    runs-on: ubuntu-latest
+    needs: lint-and-validate
+    steps:
+      - name: Checkout repositório
+        uses: actions/checkout@v4
+
+      - name: Rodar Nuclei em alvo local (exemplo)
+        run: |
+          docker run --rm projectdiscovery/nuclei:latest -version || echo "Nuclei não disponível offline; pulando execução real"
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true

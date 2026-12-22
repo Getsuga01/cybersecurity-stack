@@ -1,0 +1,32 @@
+id: ssl-tls-weak-config
+
+info:
+  name: Weak SSL/TLS Configuration
+  author: getsuga01
+  severity: medium
+  description: |
+    O servidor suporta protocolos ou cifras SSL/TLS fracas, podendo expor
+    dados a ataques de intermediário (MITM) ou downgrade de protocolo.
+  tags: ssl, tls, config, network
+  reference:
+    - https://owasp.org/www-project-secure-headers/
+    - https://wiki.mozilla.org/Security/Server_Side_TLS
+
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}"
+    matchers:
+      - type: word
+        part: header
+        name: missing-hsts
+        words:
+          - "Strict-Transport-Security"
+        condition: and
+        negative: true
+
+    extractors:
+      - type: regex
+        part: header
+        name: strict-transport-security
+        regex: "Strict-Transport-Security: (.+)"

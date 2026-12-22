@@ -1,0 +1,33 @@
+id: missing-security-headers
+
+info:
+  name: Missing Security Headers
+  author: getsuga01
+  severity: medium
+  description: |
+    A aplicação não envia cabeçalhos de segurança essenciais, deixando-a
+    exposta a ataques como XSS, clickjacking e MIME sniffing.
+  tags: config, headers, misconfiguration
+  reference:
+    - https://owasp.org/www-project-secure-headers/
+
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}"
+    matchers:
+      - type: word
+        part: header
+        name: missing
+        words:
+          - "Content-Security-Policy"
+          - "X-Frame-Options"
+          - "X-Content-Type-Options"
+        condition: and
+        negative: true
+
+    extractors:
+      - type: regex
+        part: header
+        name: server
+        regex: "Server: (.+)"

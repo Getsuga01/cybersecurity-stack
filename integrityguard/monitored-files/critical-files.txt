@@ -1,0 +1,23 @@
+# Arquivos críticos para monitoramento de integridade (Syscheck/FIM)
+# Formato: um caminho por linha
+# Ajuste conforme a distribuição e necessidades da sua infraestrutura
+
+/etc/passwd
+/etc/shadow
+/etc/group
+/etc/gshadow
+/etc/ssh/sshd_config
+/etc/ssh/ssh_config
+/etc/hosts
+/etc/resolv.conf
+/etc/fstab
+/etc/crontab
+/etc/cron.d/
+/etc/cron.daily/
+/etc/cron.hourly/
+/bin/ls
+/bin/cat
+/bin/ps
+/bin/netstat
+/usr/bin/ssh
+/usr/sbin/sshd

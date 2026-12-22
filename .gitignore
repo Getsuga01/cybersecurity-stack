@@ -1,0 +1,39 @@
+# Resultados gerados pelos scanners
+vulnscan/results/
+*.json
+*.html
+*.ndjson
+
+# Variáveis de ambiente e segredos
+.env
+.env.local
+*.env
+
+# Diretórios de build e cache
+__pycache__/
+*.pyc
+*.pyo
+node_modules/
+.target/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Wazuh estado interno (gerado em runtime)
+integrityguard/wazuh/manager/queue/
+integrityguard/wazuh/manager/logs/
+
+# Cobertura de testes
+coverage/
+.coverage
+
+# Binários e artefatos de build
+*.exe
+*.bin
+*.tar.gz
+*.zip

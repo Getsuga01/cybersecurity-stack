@@ -1,0 +1,27 @@
+id: exposed-server-version
+
+info:
+  name: Exposed Server Version Header
+  author: getsuga01
+  severity: low
+  description: |
+    O servidor expõe a versão do software no cabeçalho Server, facilitando
+    ataques direcionados contra versões com vulnerabilidades conhecidas.
+  tags: config, exposure, version
+  reference:
+    - https://owasp.org/www-project-secure-headers/
+
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}"
+    matchers:
+      - type: regex
+        part: header
+        regex: "Server: .*/[0-9]+\.[0-9]+"
+
+    extractors:
+      - type: regex
+        part: header
+        name: server-version
+        regex: "Server: (.+)"

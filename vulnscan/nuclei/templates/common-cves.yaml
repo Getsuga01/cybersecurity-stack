@@ -1,0 +1,31 @@
+id: common-cve-detection
+
+info:
+  name: Common CVE Detection
+  author: getsuga01
+  severity: high
+  description: |
+    Detecta possíveis indicativos de vulnerabilidades conhecidas (CVEs)
+    comuns em serviços web expostos. Verifique manualmente antes de agir.
+  tags: cve, vulnerability, common
+  reference:
+    - https://cve.mitre.org/
+
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}"
+    matchers:
+      - type: word
+        part: body
+        words:
+          - "Apache/2.4.49"
+          - "Apache/2.4.50"
+          - "Log4j"
+        condition: or
+
+    extractors:
+      - type: regex
+        part: body
+        name: cve-indicator
+        regex: "(Apache/2\.4\.(49|50)|Log4j)"

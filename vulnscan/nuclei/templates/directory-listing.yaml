@@ -1,0 +1,30 @@
+id: directory-listing-enabled
+
+info:
+  name: Directory Listing Enabled
+  author: getsuga01
+  severity: low
+  description: |
+    O servidor expõe listagem de diretórios, podendo revelar arquivos
+    sensíveis ou estrutura interna não intencional.
+  tags: config, exposure, directory
+  reference:
+    - https://owasp.org/www-project-secure-headers/
+
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}/"
+    matchers:
+      - type: word
+        part: body
+        words:
+          - "Index of /"
+          - "Directory listing for"
+        condition: or
+
+    extractors:
+      - type: regex
+        part: body
+        name: directory-title
+        regex: "(Index of /|Directory listing for)"

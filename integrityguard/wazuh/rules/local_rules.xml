@@ -1,0 +1,35 @@
+<?xml version="1.0"?>
+<group name="local,syscheck_integrity,">
+
+  <!-- Regra 100101: Alteração em arquivo crítico do sistema -->
+  <rule id="100101" level="12" frequency="1" timeframe="300">
+    <if_matched_group>syscheck</if_matched_group>
+    <match>File '/etc/passwd' was modified</match>
+    <description>Arquivo crítico alterado: /etc/passwd - possível comprometimento de contas de usuário</match>
+    <options>alert_by_email</options>
+  </rule>
+
+  <!-- Regra 100102: Alteração em configuração do SSH -->
+  <rule id="100102" level="10" frequency="1" timeframe="300">
+    <if_matched_group>syscheck</if_matched_group>
+    <match>File '/etc/ssh/sshd_config' was modified</match>
+    <description>Configuração do SSH alterada - verificar possíveis backdoors ou mudanças de porta/autenticação</match>
+    <options>alert_by_email</options>
+  </rule>
+
+  <!-- Regra 100103: Novo arquivo criado em diretório crítico -->
+  <rule id="100103" level="7" frequency="1" timeframe="300">
+    <if_matched_group>syscheck</if_matched_group>
+    <match>New file: '/etc/'</match>
+    <description>Novo arquivo criado em diretório crítico /etc/ - revisar origem e conteúdo</match>
+  </rule>
+
+  <!-- Regra 100104: Alteração em binário do sistema -->
+  <rule id="100104" level="13" frequency="1" timeframe="300">
+    <if_matched_group>syscheck</if_matched_group>
+    <match>File '/bin/' was modified</match>
+    <description>Binário do sistema alterado - possível rootkit ou substituição de binários legítimos</match>
+    <options>alert_by_email</options>
+  </rule>
+
+</group>

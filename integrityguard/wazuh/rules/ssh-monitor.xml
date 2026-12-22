@@ -1,0 +1,34 @@
+<?xml version="1.0"?>
+<group name="local,ssh_monitor,">
+
+  <!-- Regra 100201: Múltiplas tentativas falhas de login SSH -->
+  <rule id="100201" level="10" frequency="5" timeframe="300">
+    <if_matched_group>sshd</if_matched_group>
+    <match>Failed password</match>
+    <description>Múltiplas tentativas falhas de login SSH - possível ataque de força bruta</match>
+    <options>alert_by_email</options>
+  </rule>
+
+  <!-- Regra 100202: Login SSH bem-sucedido de root -->
+  <rule id="100202" level="7" frequency="1" timeframe="300">
+    <if_matched_group>sshd</if_matched_group>
+    <match>Accepted password for root</match>
+    <description>Login SSH direto como root detectado - prática de risco de segurança</match>
+    <options>alert_by_email</options>
+  </rule>
+
+  <!-- Regra 100203: Uso de comando sudo -->
+  <rule id="100203" level="5" frequency="1" timeframe="300">
+    <if_matched_group>sudo</if_matched_group>
+    <match>COMMAND</match>
+    <description>Comando executado via sudo - auditoria de privilégios elevados</match>
+  </rule>
+
+  <!-- Regra 100204: Falha de autenticação SSH (usuário inexistente) -->
+  <rule id="100204" level="6" frequency="3" timeframe="300">
+    <if_matched_group>sshd</if_matched_group>
+    <match>Invalid user</match>
+    <description>Tentativas de login com usuários inexistentes - possível reconhecimento de rede</match>
+  </rule>
+
+</group>
