@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cybersecurity Stack - Dashboard</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background: #0a0a0a; color: #e7e7e7; padding: 24px; }
+  h1 { color: #0073b1; margin-bottom: 8px; }
+  h2 { color: #512d8d; margin: 24px 0 12px; font-size: 20px; }
+  .container { max-width: 1200px; margin: 0 auto; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; margin-top: 20px; }
+  .card { background: #121212; border: 1px solid #333; border-radius: 12px; padding: 20px; }
+  .card h3 { color: #fff; margin-bottom: 12px; font-size: 18px; }
+  .card p { color: #aaa; font-size: 14px; line-height: 1.5; margin-bottom: 16px; }
+  .badge { display: inline-block; background: #1a1a1a; border: 1px solid #333; padding: 6px 12px; border-radius: 20px; font-size: 13px; margin-right: 8px; margin-bottom: 8px; color: #888; }
+  .badge-java { border-color: #f08030; color: #f08030; }
+  .badge-dotnet { border-color: #512d8d; color: #512d8d; }
+  .badge-go { border-color: #00add8; color: #00add8; }
+  .badge-py { border-color: #3776ab; color: #3776ab; }
+  .btn { display: inline-block; background: #0073b1; color: #fff; padding: 10px 20px; border-radius: 6px; text-decoration: none; font-weight: 600; margin-top: 12px; }
+  .btn:hover { background: #005a8d; }
+  .status { display: flex; align-items: center; gap: 8px; margin-top: 16px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: #4caf50; }
+  .dot.red { background: #f44336; }
+  .dot.yellow { background: #ff9800; }
+  pre { background: #1e1e1e; padding: 12px; border-radius: 6px; font-size: 13px; overflow-x: auto; color: #d4d4d4; }
+  .footer { margin-top: 40px; padding-top: 20px; border-top: 1px solid #333; color: #666; font-size: 13px; }
+</style>
+</head>
+<body>
+  <div class="container">
+    <h1>Cybersecurity Stack</h1>
+    <p>Dashboard de visão rápida — Nuclei (vulnerabilidades) + Wazuh (integridade)</p>
+
+    <div class="grid">
+      <div class="card">
+        <h3>🔍 VulnScan (Nuclei)</h3>
+        <p>Scanner de vulnerabilidades web, rede e nuvem. Detecta cabeçalhos ausentes, versões expostas, listagem de diretórios e indicativos de CVEs.</p>
+        <div class="badge badge-java">Java</div>
+        <div class="badge badge-dotnet">.NET</div>
+        <div class="badge badge-go">Go</div>
+        <div class="badge badge-py">Python</div>
+        <a href="#" class="btn">Ver resultados</a>
+        <div class="status">
+          <div class="dot"></div>
+          <span>Último scan: --</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>🛡️ IntegrityGuard (Wazuh)</h3>
+        <p>Monitoramento de integridade de arquivos críticos (Syscheck/FIM). Detecta alterações não autorizadas em /etc/passwd, sshd_config, binários e mais.</p>
+        <div class="badge badge-java">Java</div>
+        <div class="badge badge-dotnet">.NET</div>
+        <div class="badge badge-go">Go</div>
+        <div class="badge badge-py">Python</div>
+        <a href="#" class="btn">Ver alertas</a>
+        <div class="status">
+          <div class="dot red"></div>
+          <span>0 alertas pendentes</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>📊 Stack Tecnológica</h3>
+        <p>Projetos monitorados neste portfólio:</p>
+        <div class="badge badge-java">Java 21 · Spring Boot</div>
+        <div class="badge badge-dotnet">.NET 9 · C#</div>
+        <div class="badge badge-go">Go</div>
+        <div class="badge badge-py">Python</div>
+        <div class="badge">TypeScript</div>
+        <div class="badge">PostgreSQL · pgvector</div>
+        <div class="badge">LangGraph · CrewAI · MCP</div>
+        <div class="badge">OpenTofu · Docker</div>
+        <a href="https://github.com/Getsuga01" class="btn">Ver GitHub</a>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top: 24px;">
+      <h3>📋 Comandos rápidos</h3>
+      <pre># Scan de vulnerabilidades
+./vulnscan/nuclei/scan.sh -t vulnscan/nuclei/targets.txt -d vulnscan/nuclei/templates
+
+# Subir Wazuh
+docker compose up -d wazuh-manager wazuh-dashboard
+
+# Consolidar relatórios
+./shared/scripts/consolidate-reports.sh \\n  vulnscan/results/*.json \\n  integrityguard/wazuh/manager/logs/alerts/alerts.log</pre>
+    </div>
+
+    <div class="footer">
+      <p>Cybersecurity Stack — Ronaldo Avansini (Getsuga01)</p>
+      <p>📍 [SUA CIDADE], Brasil · 📫 [SEU EMAIL] · 💻 github.com/Getsuga01</p>
+    </div>
+  </div>
+</body>
+</html>
