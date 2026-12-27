@@ -22,11 +22,11 @@ http:
         name: missing-hsts
         words:
           - "Strict-Transport-Security"
-        condition: and
+        condition: or
         negative: true
 
     extractors:
       - type: regex
         part: header
         name: strict-transport-security
-        regex: "Strict-Transport-Security: (.+)"
+        regex: 'Strict-Transport-Security: (.+)'

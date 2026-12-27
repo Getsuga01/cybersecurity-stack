@@ -30,4 +30,4 @@ http:
       - type: regex
         part: header
         name: server
-        regex: "Server: (.+)"
+        regex: 'Server: (.+)'
