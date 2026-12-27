@@ -28,4 +28,4 @@ http:
       - type: regex
         part: body
         name: cve-indicator
-        regex: "(Apache/2\.4\.(49|50)|Log4j)"
+        regex: '(Apache/2\.4\.(49|50)|Log4j)'

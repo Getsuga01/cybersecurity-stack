@@ -18,10 +18,10 @@ http:
     matchers:
       - type: regex
         part: header
-        regex: "Server: .*/[0-9]+\.[0-9]+"
+        regex: 'Server: .*/[0-9]+\.[0-9]+'
 
     extractors:
       - type: regex
         part: header
         name: server-version
-        regex: "Server: (.+)"
+        regex: 'Server: (.+)'

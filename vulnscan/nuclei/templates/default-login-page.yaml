@@ -1,0 +1,44 @@
+id: default-login-page
+
+info:
+  name: Página de login default detectada
+  author: portfolio-cybersecurity
+  severity: low
+  description: |
+    Uma página de login genérica ou default foi detectada (ex: /login, /signin, /auth).
+    Páginas de login default podem indicar uso de credenciais padrão (admin/admin,
+    root/root) ou sistemas não configurados, alvo comum de ataques por força bruta.
+  remediation: |
+    Altere credenciais padrão imediatamente após a instalação. Implemente política de
+    senhas fortes, bloqueio após tentativas falhas e autenticação multifatorial. Considere
+    renomear ou ocultar o endpoint de login padrão.
+  reference:
+    - https://owasp.org/www-project-top-ten/2021/A07_2021-Identification_and_Authentication_Failures/
+  classification:
+    cvss-score: 3.7
+    cwe-id: CWE-521
+    cve-id: ""
+  tags: login,auth,default,panel
+
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}/login"
+      - "{{BaseURL}}/signin"
+      - "{{BaseURL}}/auth"
+      - "{{BaseURL}}/sign-in"
+      - "{{BaseURL}}/user/login"
+
+    matchers-condition: or
+    matchers:
+      - type: word
+        part: body
+        words:
+          - "username"
+          - "password"
+          - "sign in"
+          - "log in"
+          - "entrar"
+      - type: status
+        status:
+          - 200

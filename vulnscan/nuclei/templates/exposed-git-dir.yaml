@@ -1,0 +1,40 @@
+id: exposed-git-dir
+
+info:
+  name: Diretório .git exposto publicamente
+  author: portfolio-cybersecurity
+  severity: high
+  description: |
+    O diretório de controle de versão .git está exposto na raiz da aplicação web.
+    Isso permite que um atacante baixe o histórico completo do código-fonte,
+    recupere senhas hardcodeadas, chaves e entenda a lógica interna da aplicação.
+  remediation: |
+    Bloqueie o acesso ao diretório .git na configuração do servidor web (ex: deny all
+    para /.git/ no Nginx/Apache). Não implante o diretório .git em ambientes de produção.
+  reference:
+    - https://owasp.org/www-community/attacks/Path_Traversal
+  classification:
+    cvss-score: 7.5
+    cwe-id: CWE-538
+    cve-id: ""
+  tags: git,exposure,source-code,files
+
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}/.git/config"
+      - "{{BaseURL}}/.git/HEAD"
+      - "{{BaseURL}}/.git/refs/heads/main"
+
+    matchers-condition: or
+    matchers:
+      - type: word
+        part: body
+        words:
+          - "repository"
+          - "core.repositoryformatversion"
+          - "ref: refs/heads/"
+      - type: status
+        status:
+          - 200
+          - 206

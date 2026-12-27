@@ -71,16 +71,38 @@ services:
     volumes:
       - ./vulnscan/nuclei/templates:/opt/nuclei/templates:ro
       - ./vulnscan/nuclei/targets.txt:/opt/nuclei/targets.txt:ro
-      - ./vulnscan/results:/opt/nuclei/results
-    command: >
+      - nuclei-results:/opt/nuclei/results
+    command: >-
       sh -c "nuclei -tl /opt/nuclei/templates -tl /opt/nuclei-templates-community -l /opt/nuclei/targets.txt -json -o /opt/nuclei/results/results-$(date +%s).json || true"
     depends_on:
       - wazuh-manager
+
+  # Dashboard unificado Next.js - relatórios VulnScan + alertas Wazuh
+  dashboard:
+    build:
+      context: ./dashboard
+      dockerfile: Dockerfile
+    container_name: cyber-dashboard
+    restart: unless-stopped
+    ports:
+      - "3001:3001"
+    environment:
+      - RESULTS_DIR=/app/results
+      - WAZUH_API_URL=http://wazuh-manager:55000
+      - NEXT_PUBLIC_PORT=3001
+    depends_on:
+      - wazuh-manager
+    volumes:
+      # Resultos do Nuclei compartilhados (somente leitura)
+      - nuclei-results:/app/results:ro
+      # node_modules do container preservado (não sobrescrito pelo host)
+      - /app/node_modules
 
 volumes:
   wazuh-manager-queue:
   wazuh-manager-logs:
   wazuh-indexer-data:
+  nuclei-results:
 
 networks:
   default:

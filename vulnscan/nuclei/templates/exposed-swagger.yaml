@@ -1,0 +1,43 @@
+id: exposed-swagger
+
+info:
+  name: Documentação Swagger/OpenAPI exposta
+  author: portfolio-cybersecurity
+  severity: medium
+  description: |
+    Um endpoint de documentação Swagger ou OpenAPI (/swagger, /swagger-ui, /openapi.json,
+    /docs) está exposto publicamente. Isso expõe a estrutura completa da API, endpoints
+    internos, parâmetros e modelos de dados, facilitando ataques direcionados.
+  remediation: |
+    Desative ou restrinja o acesso à documentação Swagger/OpenAPI em produção. Exponha
+    apenas em ambiente de desenvolvimento ou via rede interna/VPN com autenticação.
+  reference:
+    - https://owasp.org/www-project-api-security/
+  classification:
+    cvss-score: 5.3
+    cwe-id: CWE-200
+    cve-id: ""
+  tags: swagger,openapi,exposure,api
+
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}/swagger"
+      - "{{BaseURL}}/swagger-ui"
+      - "{{BaseURL}}/swagger-ui.html"
+      - "{{BaseURL}}/openapi.json"
+      - "{{BaseURL}}/docs"
+      - "{{BaseURL}}/api/docs"
+
+    matchers-condition: or
+    matchers:
+      - type: word
+        part: body
+        words:
+          - "swagger"
+          - "openapi"
+          - "paths:"
+          - "schemas:"
+      - type: status
+        status:
+          - 200

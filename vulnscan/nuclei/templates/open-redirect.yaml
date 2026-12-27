@@ -1,0 +1,49 @@
+id: open-redirect
+
+info:
+  name: Possível Open Redirect detectado
+  author: portfolio-cybersecurity
+  severity: medium
+  description: |
+    Um parâmetro de redirecionamento (ex: ?url=, ?redirect=, ?next=) parece aceitar
+    URLs externas sem validação. Isso pode ser explorado para Open Redirect, direcionando
+    usuários para sites maliciosos e facilitando ataques de phishing.
+  remediation: |
+    Valide URLs de redirecionamento contra uma allowlist de domínios confiáveis. Use
+    redirecionamentos relativos ou tokens opacos em vez de URLs completas fornecidas
+    pelo usuário. Nunca redirecione para URLs informadas no parâmetro sem validação.
+  reference:
+    - https://owasp.org/www-community/attacks/URL_Redirector_Abuse
+  classification:
+    cvss-score: 6.1
+    cwe-id: CWE-601
+    cve-id: ""
+  tags: redirect,open-redirect,phishing,http
+
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}/?url=https://evil.example.com"
+      - "{{BaseURL}}/?redirect=https://evil.example.com"
+      - "{{BaseURL}}/?next=https://evil.example.com"
+      - "{{BaseURL}}/?return=https://evil.example.com"
+
+    matchers-condition: or
+    matchers:
+      - type: regex
+        part: header
+        name: location
+        regex:
+          - "https://evil.example.com"
+      - type: word
+        part: body
+        words:
+          - "evil.example.com"
+          - "Redirecting"
+      - type: status
+        status:
+          - 301
+          - 302
+          - 303
+          - 307
+          - 308

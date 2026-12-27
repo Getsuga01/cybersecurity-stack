@@ -1,0 +1,46 @@
+id: exposed-env-file
+
+info:
+  name: Arquivo .env exposto publicamente
+  author: portfolio-cybersecurity
+  severity: high
+  description: |
+    Um arquivo .env contendo variáveis de ambiente (possivelmente senhas, chaves de API,
+    tokens de banco de dados) está acessível publicamente. Isso pode expor credenciais
+    sensíveis e levar a comprometimento completo da aplicação.
+  remediation: |
+    Remova o arquivo .env da raiz pública do servidor. Adicione .env ao .gitignore e
+    nunca faça commit de segredos. Use um gerenciador de segredos (AWS Secrets Manager,
+    HashiCorp Vault, variáveis de ambiente do orquestrador) em produção.
+  reference:
+    - https://owasp.org/www-community/vulnerabilities/Information_Exposure_Through_Environment_Variables
+  classification:
+    cvss-score: 7.5
+    cwe-id: CWE-538
+    cve-id: ""
+  tags: env,exposure,secrets,files
+
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}/.env"
+      - "{{BaseURL}}/.env.local"
+      - "{{BaseURL}}/.env.production"
+      - "{{BaseURL}}/.env.development"
+      - "{{BaseURL}}/.env.example"
+
+    matchers-condition: or
+    matchers:
+      - type: word
+        part: body
+        words:
+          - "DATABASE_URL"
+          - "API_KEY"
+          - "SECRET_KEY"
+          - "PASSWORD"
+          - "AWS_SECRET"
+          - "MAIL_PASSWORD"
+      - type: status
+        status:
+          - 200
+          - 206

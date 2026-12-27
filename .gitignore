@@ -8,6 +8,8 @@ vulnscan/results/
 .env
 .env.local
 *.env
+*.secrets.yml
+secrets.yml
 
 # Diretórios de build e cache
 __pycache__/
@@ -17,12 +19,7 @@ node_modules/
 .target/
 .vscode/
 .idea/
-.DS_Store
-Thumbs.db
-
-# Logs
-*.log
-logs/
+.dockerignore
 
 # Wazuh estado interno (gerado em runtime)
 integrityguard/wazuh/manager/queue/
@@ -31,9 +28,30 @@ integrityguard/wazuh/manager/logs/
 # Cobertura de testes
 coverage/
 .coverage
+.coverage.*
+.cache
+htmlcov/
+nosetests.xml
+coverage.xml
+*.cover
+.hypothesis/
 
 # Binários e artefatos de build
 *.exe
 *.bin
 *.tar.gz
 *.zip
+build/
+dist/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Next.js
+.next/
+out/

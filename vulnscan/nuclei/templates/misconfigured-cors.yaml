@@ -1,0 +1,40 @@
+id: misconfigured-cors
+
+info:
+  name: CORS mal configurado (origem curinga)
+  author: portfolio-cybersecurity
+  severity: medium
+  description: |
+    A resposta HTTP inclui o cabeçalho Access-Control-Allow-Origin com valor curinga (*)
+    ou reflete a origem da requisição sem validação. Isso permite que sites maliciosos
+    façam requisições cross-origin e leiam respostas sensíveis da aplicação.
+  remediation: |
+    Configure o CORS com uma lista de origens permitidas explícita (allowlist). Não use
+    o curinga (*) em aplicações que manipulam dados sensíveis. Valide a origem da requisição
+    no servidor antes de refletir no cabeçalho.
+  reference:
+    - https://owasp.org/www-community/attacks/CORS_OriginHeaderScrutiny
+  classification:
+    cvss-score: 5.3
+    cwe-id: CWE-942
+    cve-id: ""
+  tags: cors,misconfiguration,http
+
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}/"
+    headers:
+      Origin: "https://evil.example.com"
+
+    matchers-condition: and
+    matchers:
+      - type: word
+        part: header
+        name: access-control-allow-origin
+        words:
+          - "*"
+          - "https://evil.example.com"
+      - type: status
+        status:
+          - 200

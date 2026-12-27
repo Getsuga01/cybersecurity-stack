@@ -1,30 +1,40 @@
-id: directory-listing-enabled
+id: directory-listing
 
 info:
-  name: Directory Listing Enabled
-  author: getsuga01
+  name: Listagem de diretório habilitada
+  author: portfolio-cybersecurity
   severity: low
   description: |
-    O servidor expõe listagem de diretórios, podendo revelar arquivos
-    sensíveis ou estrutura interna não intencional.
-  tags: config, exposure, directory
+    O servidor web está com listagem de diretório habilitada, expondo a estrutura de
+    arquivos e pastas públicas. Isso pode revelar arquivos de backup, configurações,
+    fontes e outros recursos não intencionais.
+  remediation: |
+    Desative a listagem de diretório no servidor web (ex: Options -Indexes no Apache,
+    autoindex off no Nginx). Retorne 403 ou 404 para requisições a diretórios sem índice.
   reference:
-    - https://owasp.org/www-project-secure-headers/
+    - https://owasp.org/www-community/vulnerabilities/Information_Exposure_Through_Directory_Listing
+  classification:
+    cvss-score: 3.7
+    cwe-id: CWE-548
+    cve-id: ""
+  tags: directory,listing,exposure,files
 
 http:
   - method: GET
     path:
       - "{{BaseURL}}/"
+      - "{{BaseURL}}/assets/"
+      - "{{BaseURL}}/uploads/"
+      - "{{BaseURL}}/backup/"
+
+    matchers-condition: or
     matchers:
       - type: word
         part: body
         words:
           - "Index of /"
-          - "Directory listing for"
-        condition: or
-
-    extractors:
-      - type: regex
-        part: body
-        name: directory-title
-        regex: "(Index of /|Directory listing for)"
+          - "Directory Listing"
+          - "Parent Directory"
+      - type: status
+        status:
+          - 200

@@ -1,0 +1,48 @@
+id: http-exposed-admin-panel
+
+info:
+  name: Painel administrativo exposto detectado
+  author: portfolio-cybersecurity
+  severity: medium
+  description: |
+    Um painel administrativo ou de gerenciamento foi detectado exposto publicamente.
+    Painéis admin acessíveis sem autenticação adequada ou em redes não confiáveis
+    representam risco de tomada de controle do sistema.
+  remediation: |
+    Restrinja o acesso ao painel administrativo por IP (allowlist), exija autenticação
+    multifatorial e expõe apenas via VPN ou rede interna. Nunca exponha /admin, /wp-admin,
+    /phpmyadmin ou similares na internet aberta.
+  reference:
+    - https://owasp.org/www-project-top-ten/
+  classification:
+    cvss-score: 5.3
+    cwe-id: CWE-284
+    cve-id: ""
+  tags: panel,admin,exposure,http
+
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}/admin"
+      - "{{BaseURL}}/administrator"
+      - "{{BaseURL}}/wp-admin"
+      - "{{BaseURL}}/phpmyadmin"
+      - "{{BaseURL}}/manager"
+      - "{{BaseURL}}/console"
+
+    matchers-condition: or
+    matchers:
+      - type: word
+        part: body
+        words:
+          - "admin"
+          - "dashboard"
+          - "login"
+          - "administrator"
+      - type: status
+        status:
+          - 200
+          - 301
+          - 302
+          - 401
+          - 403
