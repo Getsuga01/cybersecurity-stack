@@ -23,7 +23,7 @@ http:
           - "Content-Security-Policy"
           - "X-Frame-Options"
           - "X-Content-Type-Options"
-        condition: and
+        condition: or
         negative: true
 
     extractors:

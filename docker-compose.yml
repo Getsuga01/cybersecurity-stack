@@ -4,10 +4,11 @@ services:
     image: wazuh/wazuh:4.8.0
     container_name: wazuh-manager
     restart: unless-stopped
+    # Portas não expostas ao host: comunicação entre containers ocorre na rede
+    # interna Docker (wazuh-manager:55000 acessível pelo dashboard via rede interna).
+    # Se acesso externo for necessário, restringir via firewall do host a IPs específicos.
     ports:
-      - "1514:1514/udp"   # Syslog
-      - "1515:1515/udp"   # Agent communication
-      - "55000:55000"     # API
+      - "127.0.0.1:55000:55000"   # API - apenas localhost
     volumes:
       - ./integrityguard/wazuh/manager/ossec.conf:/var/ossec/etc/ossec.conf:ro
       - ./integrityguard/wazuh/rules:/var/ossec/etc/rules/local:ro
@@ -26,8 +27,10 @@ services:
     image: wazuh/wazuh-indexer:4.8.0
     container_name: wazuh-indexer
     restart: unless-stopped
+    env_file:
+      - .env
     environment:
-      - "OPENSEARCH_INITIAL_ADMIN_PASSWORD=admin"
+      - "OPENSEARCH_INITIAL_ADMIN_PASSWORD=${OPENSEARCH_INITIAL_ADMIN_PASSWORD}"
       - "bootstrap.memory_lock=true"
     ulimits:
       memlock:
@@ -46,15 +49,18 @@ services:
     image: wazuh/wazuh-dashboard:4.8.0
     container_name: wazuh-dashboard
     restart: unless-stopped
+    # Acesso restrito: apenas localhost. Acesse via VPN/rede interna.
     ports:
-      - "5601:5601"
+      - "127.0.0.1:5601:5601"
     depends_on:
       wazuh-indexer:
         condition: service_healthy
+    env_file:
+      - .env
     environment:
       - "WAZUH_API_URL=https://wazuh-manager:55000"
-      - "WAZUH_API_USERNAME=admin"
-      - "WAZUH_API_PASSWORD=admin"
+      - "WAZUH_API_USERNAME=${WAZUH_API_USERNAME}"
+      - "WAZUH_API_PASSWORD=${WAZUH_API_PASSWORD}"
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:5601/api/status"]
       interval: 30s

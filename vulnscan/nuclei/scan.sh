@@ -6,12 +6,35 @@
 #
 # Exemplo:
 #   ./scan.sh -t targets.txt -d templates/
+#
+# AVISO LEGAL: Execute scans APENAS contra alvos que você possui ou tem
+# autorização explícita por escrito para testar. Scans não autorizados são
+# ilegais em muitas jurisdições. O uso indevido é de total responsabilidade
+# do operador.
 
 set -euo pipefail
 
 TARGETS_FILE=""
 TEMPLATES_DIR=""
 OUTPUT_FILE="results/nuclei-results-$(date +%Y%m%d-%H%M%S).json"
+
+# Banner de aviso legal obrigatório
+echo "=============================================="
+echo "  AVISO LEGAL - Scanner Nuclei"
+echo "=============================================="
+echo "Execute scans apenas contra alvos que você"
+echo "possui ou tem autorização explícita para testar."
+echo "Scans não autorizados são ilegais em muitas"
+echo "jurisdições. Uso por sua própria responsabilidade."
+echo "=============================================="
+echo ""
+
+# Confirmação interativa
+read -p "Confirma que está autorizado a escanear os alvos informados? (sim/nao): " CONFIRM
+if [[ "$CONFIRM" != "sim" ]]; then
+  echo "Operação cancelada pelo usuário."
+  exit 1
+fi
 
 while [[ $# -gt 0 ]]; do
   case "$1" in

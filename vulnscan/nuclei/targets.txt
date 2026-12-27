@@ -1,7 +1,8 @@
 # Alvos de exemplo para scan de vulnerabilidades
-# Substitua pelos alvos reais da sua infraestrutura
+# SUBSTITUA pelos alvos reais da sua infraestrutura (somente alvos autorizados).
 # Formato: https://dominio.com ou http://ip:porta
+# AVISO: Nunca escaneie alvos de terceiros sem autorização explícita por escrito.
 
-https://example.com
-http://localhost:8080
-https://api.seudominio.com
+# Placeholder - substitua pelo seu alvo autorizado
+# https://SEU_DOMINIO_AUTORIZADO.com
+# http://SEU_IP_AUTORIZADO:8080
